@@ -91,7 +91,7 @@ class Settings:
         """Safe-to-expose view for the UI. Never includes secrets."""
         return {
             "test_mode": self.test_mode,
-            "test_recipient": self.test_recipient if self.test_mode else None,
+            "test_recipient_configured": bool(self.test_mode and looks_like_email(self.test_recipient)),
             "send_possible": self.send_block_reason is None,
             "send_block_reason": self.send_block_reason,
             "smtp_configured": self.smtp_configured,
