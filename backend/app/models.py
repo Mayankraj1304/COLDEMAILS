@@ -50,6 +50,7 @@ class UserProfile(Base):
     __tablename__ = "user_profile"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    workspace_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     full_name: Mapped[str] = mapped_column(String(200), default="")
     headline: Mapped[str] = mapped_column(String(300), default="")
     location: Mapped[str] = mapped_column(String(120), default="")
@@ -320,3 +321,4 @@ class SendLog(Base):
     outcome: Mapped[str] = mapped_column(String(20))
     error: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
