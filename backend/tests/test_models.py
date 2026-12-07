@@ -1,6 +1,21 @@
 """Checks that the database itself enforces the honesty rules."""
 import pytest
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import inspect, text
+
+from app.db import init_db, make_engine
+
+
+def test_database_additive_workspace_migration_preserves_existing_profile(tmp_path):
+    engine = make_engine(f"sqlite:///{tmp_path / 'legacy.db'}")
+    with engine.begin() as conn:
+        conn.execute(text("CREATE TABLE user_profile (id INTEGER PRIMARY KEY, full_name VARCHAR(200) NOT NULL DEFAULT '')"))
+        conn.execute(text("INSERT INTO user_profile (id, full_name) VALUES (1, 'Legacy profile')"))
+    init_db(engine)
+    assert "workspace_id" in {col["name"] for col in inspect(engine).get_columns("user_profile")}
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT full_name FROM user_profile WHERE id=1")).scalar_one() == "Legacy profile"
+    engine.dispose()
 
 from app.models import (
     Company, Draft, Outreach, Person, PersonEmail, SendLog, UserEducation, UserProfile,
@@ -131,3 +146,4 @@ def test_profile_children_cascade(session):
     session.delete(u)
     session.commit()
     assert session.query(UserEducation).count() == 0
+
