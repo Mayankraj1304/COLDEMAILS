@@ -46,6 +46,10 @@ def looks_like_email(value: str) -> bool:
 def resolve_database_url(url: str) -> str:
     """Make relative sqlite file paths relative to the project root, so the app
     behaves the same whichever folder it is started from."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
     prefix = "sqlite:///"
     if not url.startswith(prefix):
         return url
@@ -132,3 +136,4 @@ def get_settings() -> Settings:
     # Real environment variables win over the .env file (override=False).
     load_dotenv(PROJECT_ROOT / ".env", override=False)
     return load_settings(os.environ)
+

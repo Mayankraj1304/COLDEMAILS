@@ -238,6 +238,17 @@ def update_draft(draft_id:int,data:dict,db:Session=Depends(get_db)):
     db.commit()
     return {"id":draft.id,"subject":draft.subject,"body":draft.body,"facts_used":draft.facts_used,"edited":draft.edited}
 
+@app.get("/api/drafts")
+def list_drafts(db:Session=Depends(get_db)):
+    rows=db.execute(
+        select(Draft).options(joinedload(Draft.person).joinedload(Person.company))
+        .where(Draft.profile_id==1).order_by(Draft.updated_at.desc())
+    ).unique().scalars().all()
+    return [{"id":d.id,"person_id":d.person_id,"person":d.person.full_name,
+             "company":d.person.company.name,"subject":d.subject,"body":d.body,
+             "facts_used":d.facts_used,"generation_method":d.generation_method,
+             "edited":d.edited,"updated_at":d.updated_at.isoformat()} for d in rows]
+
 @app.post("/api/drafts/{draft_id}/send")
 def send_draft(draft_id:int,data:SendIn,db:Session=Depends(get_db)):
     cfg=get_settings(); draft=db.get(Draft,draft_id); actual=cfg.test_recipient if cfg.test_mode else ""
@@ -343,3 +354,4 @@ def read_config() -> dict:
     """Read-only. Feeds the TEST_MODE banner in the UI. There is deliberately
     no route that changes settings: TEST_MODE can only be set in .env."""
     return get_settings().public_dict()
+
