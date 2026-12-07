@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Iterator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -65,3 +65,13 @@ def init_db(engine: Engine | None = None) -> None:
     if engine.url.get_backend_name() == "sqlite" and engine.url.database not in (None, "", ":memory:"):
         Path(engine.url.database).parent.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(engine)
+    # Lightweight additive migration for databases created by earlier MVP builds.
+    # Old single-workspace profile data is left unassigned and is never exposed to
+    # a newly created browser workspace.
+    columns = {c["name"] for c in inspect(engine).get_columns("user_profile")}
+    if "workspace_id" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE user_profile ADD COLUMN workspace_id VARCHAR(64)"))
+    with engine.begin() as conn:
+        conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_user_profile_workspace_id ON user_profile (workspace_id)"))
+
