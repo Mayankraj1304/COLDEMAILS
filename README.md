@@ -42,12 +42,12 @@ Requires Python 3.10+ and Node.js 20+.
 
 ## Deploy a protected demo
 
-The project can be hosted as a Vite frontend on Vercel and a FastAPI backend on Render. The first visit creates a random private browser workspace key. The API stores only its SHA-256 hash and uses it to isolate each visitor's profile, drafts, and outreach. The key stays in that browser's local storage; resetting browser storage loses access to that workspace. This is a lightweight prototype workspace, not a recoverable account system.
+The project can be hosted as a Vite frontend on Vercel and a FastAPI backend on Render. The backend requires `APP_ACCESS_TOKEN` in production; all API routes except `/api/health` reject requests without it. The frontend asks for that password when opened and keeps it in memory only. Use a long random value with at least 32 ASCII characters. Do not put the token in Git or in a `VITE_` variable. The app is a single-user MVP: it stores one profile and its outreach records.
 
 1. Push this repository to GitHub.
-2. In Render, sync the Blueprint from the repository. It provisions a free Render Postgres database for profiles, drafts, and outreach. No shared app password is needed. Render Free Postgres is for prototypes: it expires 30 days after creation, has no backups, and its data must be exported or the database upgraded before expiry.
+2. In Render, sync the Blueprint from the repository. It provisions a free Render Postgres database for profiles, drafts, and outreach. Set a private value for `APP_ACCESS_TOKEN` in the Render service environment; the service returns 503 on protected routes until a valid value of at least 32 ASCII characters is set. Render Free Postgres is for prototypes: it expires 30 days after creation, has no backups, and its data must be exported or the database upgraded before expiry.
 3. In Vercel, import the same repository and set the project root to `frontend`. Set `VITE_API_BASE_URL` to the Render service's HTTPS origin (for example, `https://your-service.onrender.com`), then deploy. The Render CORS configuration allows Vercel-hosted origins; set `CORS_ORIGINS` to the exact frontend origin if you use a custom domain.
-4. Open the Vercel URL; it creates a private workspace automatically. Check `/api/health` on the Render URL for `{"status":"ok","database":"ok"}`.
+4. Open the Vercel URL and enter the same `APP_ACCESS_TOKEN` value. Check `/api/health` on the Render URL for `{"status":"ok"}`.
 
 The free Render web service can spin down when idle, so the first request after inactivity may take a while. The blueprint creates free resources only; it does not select a paid plan.
 
@@ -87,7 +87,7 @@ If the target is 1,000 verified mailboxes rather than 1,000 founders, finder cos
 
 The app stores one local profile and professional public facts. It does not scrape LinkedIn or send CVs to an LLM. Drafts include a clear opt-out. Keep outreach low-volume and relevant, respect source terms and robots rules, and review intended use against the applicable Indian DPDP framework and other laws. This project is not legal advice. See the [Digital Personal Data Protection Rules, 2025 Gazette](https://egazette.gov.in/WriteReadData/2025/267650.pdf).
 
-MVP workflow: open the app; add and confirm a profile; explore ranked matches and score signals; open a person's source-linked profile; create, edit, save, and reopen a draft; test-send only to the configured inbox when SMTP is configured; update outreach status and notes; inspect syntax/MX results. MX does not establish that an individual mailbox exists. Real-recipient sending is not implemented.
+MVP workflow: sign in with the private app password; add and confirm a profile; explore ranked matches and score signals; open a person's source-linked profile; create, edit, save, and reopen a draft; test-send only to the configured inbox when SMTP is configured; update outreach status and notes; inspect syntax/MX results. MX does not establish that an individual mailbox exists. Real-recipient sending is not implemented.
 
 To check seed-source completeness after editing, run python -m app.seed.validate_startups from the backend directory. This validates the curated CSV format and source links without crawling websites.
 
