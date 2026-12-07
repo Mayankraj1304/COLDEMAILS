@@ -10,8 +10,6 @@ services:
     envVars:
       - key: ENVIRONMENT
         value: production
-      - key: APP_ACCESS_TOKEN
-        sync: false
       - key: TEST_MODE
         value: "true"
       - key: TEST_RECIPIENT
