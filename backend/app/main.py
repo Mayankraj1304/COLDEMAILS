@@ -8,6 +8,8 @@ Routers for each stage are added here as they are built.
 from __future__ import annotations
 
 import logging
+import hmac
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Depends, UploadFile, File, HTTPException
@@ -44,6 +46,23 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Cold Email Tool (India startups)", version="0.1.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def protect_api(request, call_next):
+    """Require the deployment access token for every API route except health."""
+    if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        token = os.environ.get("APP_ACCESS_TOKEN", "")
+        if os.environ.get("ENVIRONMENT", "").lower() == "production" and (len(token) < 32 or not token.isascii()):
+            from fastapi.responses import JSONResponse
+            return JSONResponse({"detail": "API access is not configured."}, status_code=503)
+        if token:
+            supplied = request.headers.get("authorization", "")
+            expected = f"Bearer {token}"
+            if not hmac.compare_digest(supplied, expected):
+                from fastapi.responses import JSONResponse
+                return JSONResponse({"detail": "Enter the app access password to continue."}, status_code=401)
+    return await call_next(request)
 
 
 class ProfileIn(BaseModel):
@@ -126,7 +145,7 @@ def save_profile(db: Session, data: dict):
 
 @app.get("/")
 def home():
-    return RedirectResponse("http://localhost:5173")
+    return {"service": "Reach API", "health": "/api/health"}
 
 @app.get("/api/profile")
 def get_profile(db:Session=Depends(get_db)): return profile_dict(db)
@@ -308,6 +327,7 @@ def send_log(db:Session=Depends(get_db)):
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(get_settings().cors_origins),
+    allow_origin_regex=r"https://[a-zA-Z0-9-]+\.vercel\.app",
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["*"],
 )

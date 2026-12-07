@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: coldemails-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: APP_ACCESS_TOKEN
+        sync: false
+      - key: TEST_MODE
+        value: "true"
+      - key: TEST_RECIPIENT
+        value: ""
+      - key: DATABASE_URL
+        value: sqlite:////tmp/reach.db
+      - key: CORS_ORIGINS
+        value: http://localhost:5173,http://127.0.0.1:5173

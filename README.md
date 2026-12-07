@@ -40,6 +40,17 @@ Requires Python 3.10+ and Node.js 20+.
 
    Open http://localhost:5173. First API start creates data/app.db and loads the seed CSV.
 
+## Deploy a protected demo
+
+The project can be hosted as a Vite frontend on Vercel and a FastAPI backend on Render. The backend requires `APP_ACCESS_TOKEN` in production; all API routes except `/api/health` reject requests without it. The frontend asks for that password when opened and keeps it in memory only. Use a long random value with at least 32 ASCII characters. Do not put the token in Git or in a `VITE_` variable.
+
+1. Push this repository to GitHub.
+2. In Render, create a Blueprint from the repository and use the root `render.yaml`. During setup, enter a private value for `APP_ACCESS_TOKEN` when prompted. The included free-service configuration uses SQLite on Render's temporary filesystem; data can be lost when the service restarts or redeploys. Use a persistent database/disk before relying on it for saved profiles.
+3. In Vercel, import the same repository and set the project root to `frontend`. Set `VITE_API_BASE_URL` to the Render service's HTTPS origin (for example, `https://your-service.onrender.com`), then deploy. The Render CORS configuration allows Vercel-hosted origins; set `CORS_ORIGINS` to the exact frontend origin if you use a custom domain.
+4. Open the Vercel URL and enter the same `APP_ACCESS_TOKEN` value. Check `/api/health` on the Render URL for `{"status":"ok"}`.
+
+The free Render web service can spin down when idle, so the first request after inactivity may take a while. Free Render Postgres databases expire after 30 days; this demo blueprint avoids creating one or any paid resource.
+
 ## Test-mode safety
 
 TEST_MODE defaults to ON when missing, empty, or unrecognized. API send requests always replace the requested recipient with TEST_RECIPIENT; no UI or API setting can change it. When TEST_MODE=false, sending is disabled. Every attempt (sent, blocked, or failed) is written to send_log. The UI shows test mode and the configured inbox.

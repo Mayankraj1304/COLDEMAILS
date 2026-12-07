@@ -3,3 +3,4 @@
 h1,.logo,.stats strong,.sectiontitle h2,h2,.card h3,.score b{font-family:Arial,'Segoe UI',sans-serif}
 .outreach .followdate{grid-column:1/-1}
 .outreach pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8f7;padding:10px;border-radius:7px;font-size:10px}
+.login-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f7f8fa}.login-card{width:min(420px,100%);padding:30px;background:white;border:1px solid #eceef1;border-radius:14px;box-shadow:0 12px 36px #17251c12}.login-card .logo{margin:0 0 28px}.login-card h1{font-size:27px;margin:0 0 8px}.login-card>p{font-size:13px;line-height:1.55;color:#777b86}.login-card label{display:block;margin:22px 0 14px;font-size:12px;color:#555866}.login-card input{display:block;width:100%;margin-top:7px;padding:11px;border:1px solid #dfe3e7;border-radius:7px}.login-card button{width:100%;justify-content:center}.login-card .login-error{color:#a53a3a}
