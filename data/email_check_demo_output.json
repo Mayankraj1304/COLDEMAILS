@@ -1,0 +1,18 @@
+{
+  "checked_at": "2026-12-07",
+  "email": "nithin@zerodha.com",
+  "source": "https://enit.nseindia.com/MemDirWeb/brokerDetailPage_Beta?h_MemType=members&memID=2516&memName=ZERODHA+BROKING+LIMITED",
+  "result": {
+    "email": "nithin@zerodha.com",
+    "syntax": { "valid": true },
+    "mx": { "status": "unavailable", "has_mx": false, "hosts": [] },
+    "smtp": {
+      "checked": false,
+      "result": "Not probed: SMTP mailbox probes are unreliable and can trigger provider defenses."
+    },
+    "status": "unknown",
+    "confidence": 35,
+    "limits": "MX confirms a receiving domain, not a mailbox. DNS can be unavailable from this runtime. Catch-all, greylisting, and blocked SMTP probes prevent reliable inbox confirmation."
+  },
+  "note": "Real output from the local demo endpoint in this workspace. DNS was unavailable from the execution runtime, so no claim is made that the domain lacks MX or that this mailbox works."
+}
