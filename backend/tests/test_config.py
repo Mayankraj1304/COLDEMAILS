@@ -81,13 +81,14 @@ def client(monkeypatch, tmp_path):
 
 
 def test_health(client):
-    assert client.get("/api/health").json() == {"status": "ok"}
+    assert client.get("/api/health").json() == {"status": "ok", "database": "ok"}
 
 
 def test_config_endpoint_reports_test_mode_and_no_secrets(client):
     body = client.get("/api/config").json()
     assert body["test_mode"] is True
-    assert body["test_recipient"] == "me@example.com"
+    assert body["test_recipient_configured"] is True
+    assert "test_recipient" not in body
     assert not any("key" in k and isinstance(v, str) for k, v in body.items())
 
 
@@ -97,3 +98,26 @@ def test_ui_cannot_change_settings(client):
         resp = client.request(method, "/api/config", json={"test_mode": False})
         assert resp.status_code == 405, method
     assert client.get("/api/config").json()["test_mode"] is True
+
+
+def test_workspaces_are_private_and_can_create_separate_profiles(client):
+    a = {"X-Workspace-ID": "a" * 64}
+    b = {"X-Workspace-ID": "b" * 64}
+    assert client.get("/api/profile").status_code == 401
+    assert client.put("/api/profile", headers=a, json={"full_name":"Asha","skills":["Python"],"confirmed":True}).status_code == 200
+    assert client.put("/api/profile", headers=b, json={"full_name":"Dev","skills":["React"],"confirmed":True}).status_code == 200
+    assert client.get("/api/profile", headers=a).json()["full_name"] == "Asha"
+    assert client.get("/api/profile", headers=b).json()["full_name"] == "Dev"
+    people = client.get("/api/people", headers=a).json()
+    draft = client.post("/api/drafts", headers=a, json={"person_id":people[0]["id"]})
+    assert draft.status_code == 200
+    assert client.get("/api/drafts", headers=b).json() == []
+    assert client.put(f"/api/drafts/{draft.json()['id']}", headers=b, json={"subject":"steal"}).status_code == 404
+
+
+def test_profile_updates_deduplicate_skills(client):
+    key = {"X-Workspace-ID": "c" * 64}
+    resp = client.put("/api/profile", headers=key, json={"full_name":"Test User","skills":["Python","Python"],"confirmed":True})
+    assert resp.status_code == 200
+    assert resp.json()["skills"] == ["Python"]
+
